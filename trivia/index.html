@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TuneQuest — Dynamic Music Trivia</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #070711;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 0.75; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    .pulse-glow {
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#070711] text-slate-100 antialiased selection:bg-emerald-400/30">
+  <!-- Mobile-First App Shell -->
+  <div class="relative mx-auto flex h-[100dvh] w-full max-w-md flex-col bg-gradient-to-b from-[#13112b] via-[#0c0d1e] to-[#06070f] shadow-2xl sm:border-x sm:border-indigo-500/20">
+
+    <!-- INITIAL START SCREEN (Category & Era Sub-Category before Begin Play) -->
+    <section id="startScreen" class="absolute inset-0 z-40 flex flex-col justify-between overflow-y-auto no-scrollbar bg-gradient-to-b from-[#161336] via-[#0c0d1e] to-[#06070f] px-6 py-7 text-center">
+      <div class="flex flex-col items-center pt-1">
+        <div class="mb-3.5 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950 shadow-2xl shadow-emerald-500/30">
+          <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <span class="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-300 ring-1 ring-white/15">
+          Host Music Trivia
+        </span>
+        <h1 class="mt-2.5 text-3xl font-extrabold tracking-tight text-white">TuneQuest</h1>
+        <p class="mt-1.5 max-w-xs text-xs leading-relaxed text-slate-300">
+          Pick your cinema category and era sub-category, or upload your own CSV/JSON song list.
+        </p>
+      </div>
+
+      <!-- Category & Sub-Category Selectors -->
+      <div class="my-4 space-y-3.5 text-left">
+        <!-- Category: All / Bollywood / Tollywood -->
+        <div class="rounded-2xl bg-white/[0.05] p-3.5 ring-1 ring-white/10">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Category</span>
+            <span class="text-[10px] font-semibold text-emerald-300" id="selectedCategoryLabel">All</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Select Category">
+            <button type="button" data-category="All" class="cat-pill min-h-[40px] rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-2 text-xs font-extrabold text-slate-950 transition">All</button>
+            <button type="button" data-category="Bollywood" class="cat-pill min-h-[40px] rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10">Bollywood</button>
+            <button type="button" data-category="Tollywood" class="cat-pill min-h-[40px] rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10">Tollywood</button>
+          </div>
+        </div>
+
+        <!-- Sub-Category (Era): All Eras / 90s / 2000s / 2010s -->
+        <div class="rounded-2xl bg-white/[0.05] p-3.5 ring-1 ring-white/10">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Sub-Category (Era)</span>
+            <span class="text-[10px] font-semibold text-violet-300" id="selectedEraLabel">All Eras</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Select Era Sub-Category">
+            <button type="button" data-era="All" class="era-pill min-h-[40px] rounded-xl bg-gradient-to-r from-violet-400 to-fuchsia-400 px-2 text-xs font-extrabold text-slate-950 transition">All</button>
+            <button type="button" data-era="90s" class="era-pill min-h-[40px] rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10">90s</button>
+            <button type="button" data-era="2000s" class="era-pill min-h-[40px] rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10">2000s</button>
+            <button type="button" data-era="2010s" class="era-pill min-h-[40px] rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10">2010s</button>
+          </div>
+        </div>
+
+        <!-- Shuffle, Import CSV/JSON & Add Song Row -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="shuffleToggleBtn" type="button" class="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-white/5 px-2 py-2 text-[11px] font-semibold text-slate-200 ring-1 ring-white/10 transition hover:bg-white/10">
+            <span id="shuffleDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span id="shuffleLabel">Shuffle: ON</span>
+          </button>
+          <button id="openImportBtn" type="button" class="min-h-[38px] rounded-xl bg-white/5 px-2 py-2 text-[11px] font-semibold text-cyan-300 ring-1 ring-cyan-400/30 transition hover:bg-cyan-400/10">
+            Import CSV/JSON
+          </button>
+          <button id="startAddSongBtn" type="button" class="min-h-[38px] rounded-xl bg-white/5 px-2 py-2 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-400/10">
+            + Add Song
+          </button>
+        </div>
+
+        <!-- Played History Status -->
+        <div id="historyBar" class="hidden flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-1.5 text-[11px] text-slate-300 ring-1 ring-white/10">
+          <span id="historyCountText">0 songs played previously</span>
+          <button id="resetHistoryBtn" type="button" class="font-bold text-amber-300 hover:underline">Reset Played</button>
+        </div>
+      </div>
+
+      <!-- Begin Play CTA -->
+      <div class="pb-1">
+        <button id="localFileCsvNotice" type="button" class="hidden mb-2 w-full rounded-xl bg-cyan-500/15 px-3 py-2 text-left text-[11px] font-medium leading-snug text-cyan-200 ring-1 ring-cyan-400/35 transition hover:bg-cyan-500/25">
+          Browser security blocks auto-reading local CSV on <code class="text-cyan-300">file://</code>. <span class="font-bold underline">Tap here to select tunequest_songs.csv</span> (or open via a local HTTP server).
+        </button>
+        <p id="emptyFilterHint" class="hidden mb-2 text-xs font-medium text-amber-300">
+          No tracks in this filter yet — import a CSV/JSON list, tap + Add Song, or choose another era.
+        </p>
+        <button id="beginPlayBtn" type="button" class="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-6 py-3.5 text-base font-extrabold text-slate-950 shadow-xl shadow-emerald-500/25 transition hover:brightness-110 active:scale-[0.98]">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span id="beginPlayText">Begin Play (10 songs)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- TOP MAJOR SECTION: Header, End Game & Timers, Question & 2x2 + Situation Cards -->
+    <main class="relative flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-4">
+      <!-- Compact Top Bar -->
+      <header class="mb-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950 shadow-lg shadow-emerald-500/25">
+            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold tracking-tight text-white leading-none">TuneQuest</h2>
+            <p class="mt-0.5 text-[11px] font-medium text-indigo-300/80" id="roundLabel">Song 1 of 28</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="changeFilterBtn" type="button" class="rounded-full bg-white/5 px-2.5 py-1 text-[10px] font-bold text-emerald-300 ring-1 ring-white/10 transition hover:bg-white/10" title="Change category or era">
+            <span id="activeFilterChip">All • All Eras</span>
+          </button>
+
+          <button id="muteBtn" type="button" aria-label="Toggle sound effects" class="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10 active:scale-95">
+            <svg id="soundOnIcon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg id="soundOffIcon" class="hidden h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <button id="addSongBtn" type="button" aria-label="Add custom song" class="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10 active:scale-95" title="Add custom Spotify song">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Top Strip: End Game (in Song space) + Team A Timer + Team B Timer -->
+      <section class="mb-3 grid grid-cols-3 gap-2" aria-label="End Game and Live Timers">
+        <button id="endGameBtn" type="button" class="rounded-2xl bg-gradient-to-br from-rose-500/25 to-orange-500/15 px-2.5 py-2 text-left ring-1 ring-rose-400/50 backdrop-blur-sm transition hover:brightness-110 active:scale-95">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-300">End Game</span>
+            <span id="timerDot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <div id="timerDisplay" class="mt-0.5 text-sm font-extrabold tabular-nums text-white">00:00</div>
+        </button>
+
+        <div id="teamATimerBox" class="rounded-2xl bg-emerald-500/15 px-2.5 py-2 ring-1 ring-emerald-400/50 backdrop-blur-sm transition">
+          <div class="flex items-center gap-1.5">
+            <span id="teamADot" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Team A</span>
+          </div>
+          <div id="teamATime" class="mt-0.5 text-sm font-extrabold tabular-nums text-emerald-200">00:00</div>
+        </div>
+
+        <div id="teamBTimerBox" class="rounded-2xl bg-white/5 px-2.5 py-2 ring-1 ring-white/10 backdrop-blur-sm transition">
+          <div class="flex items-center gap-1.5">
+            <span id="teamBDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Team B</span>
+          </div>
+          <div id="teamBTime" class="mt-0.5 text-sm font-extrabold tabular-nums text-slate-300">00:00</div>
+        </div>
+      </section>
+
+      <!-- Question Prompt Card -->
+      <section class="mb-3 rounded-2xl bg-gradient-to-r from-violet-600/25 via-indigo-600/20 to-emerald-500/20 p-3.5 ring-1 ring-indigo-400/30 shadow-lg shadow-indigo-950/40">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span id="langBadge" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Bollywood</span>
+            <span id="eraBadge" class="rounded-full bg-violet-400/20 px-2 py-0.5 text-[10px] font-bold text-violet-200">2010s</span>
+          </div>
+          <span id="timerStatusBadge" class="text-[11px] font-semibold text-emerald-300">Press Play on Spotify to start</span>
+        </div>
+        <h2 class="mt-1.5 text-base font-extrabold leading-snug text-white">
+          Song Details for Host
+        </h2>
+      </section>
+
+      <!-- LARGE 2x2 GRID FOR 4 MAIN CATEGORIES -->
+      <section id="grid2x2" class="mb-2.5 grid grid-cols-2 gap-2.5" aria-label="Song trivia details"></section>
+
+      <!-- LARGE FULL-WIDTH CARD FOR SITUATION -->
+      <section id="situationCardWrap" aria-label="Song situation"></section>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="pauseOverlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#070711]/90 px-6 text-center backdrop-blur-md">
+        <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/40">
+          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </div>
+        <h3 class="text-xl font-extrabold text-white">Game Paused</h3>
+        <p class="mt-1 text-xs text-slate-400">Spotify track and timers are paused. Tap Resume to continue.</p>
+        <div class="mt-5 flex w-full max-w-xs flex-col gap-2.5">
+          <button id="resumeOverlayBtn" type="button" class="min-h-[44px] w-full rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 py-2.5 text-sm font-extrabold text-slate-950 transition hover:brightness-110 active:scale-[0.98]">
+            Resume Game
+          </button>
+          <button id="restartOverlayBtn" type="button" class="min-h-[44px] w-full rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15 active:scale-[0.98]">
+            Back to Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- END GAME SUMMARY OVERLAY -->
+      <div id="summaryOverlay" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#070711]/95 px-6 text-center backdrop-blur-md">
+        <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-400/20 text-emerald-300 ring-1 ring-emerald-400/40">
+          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-extrabold text-white" id="summaryWinner">Match Complete!</h3>
+        <p class="mt-1 text-xs text-slate-400">Final points &amp; time tracked per team</p>
+        <div class="mt-4 grid w-full max-w-xs grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-emerald-500/10 p-3 ring-1 ring-emerald-400/35">
+            <div class="text-xs font-bold text-emerald-300">Team A</div>
+            <div class="mt-1 text-xl font-extrabold text-white" id="finalTeamAScore">0 pts</div>
+            <div class="text-[11px] tabular-nums text-emerald-200/80" id="finalTeamATime">00:00</div>
+          </div>
+          <div class="rounded-2xl bg-sky-500/10 p-3 ring-1 ring-sky-400/35">
+            <div class="text-xs font-bold text-sky-300">Team B</div>
+            <div class="mt-1 text-xl font-extrabold text-white" id="finalTeamBScore">0 pts</div>
+            <div class="text-[11px] tabular-nums text-sky-200/80" id="finalTeamBTime">00:00</div>
+          </div>
+        </div>
+        <button id="playAgainBtn" type="button" class="mt-5 min-h-[44px] w-full max-w-xs rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 py-2.5 text-sm font-extrabold text-slate-950 transition hover:brightness-110 active:scale-[0.98]">
+          Play New Match
+        </button>
+      </div>
+    </main>
+
+    <!-- BOTTOM PORTION: 4-Button Control Bar (Pause, Team A, Team B, Skip) + Embedded Spotify Player -->
+    <footer class="shrink-0 border-t border-white/10 bg-[#080914]/95 px-3.5 pt-2.5 pb-3 backdrop-blur-xl">
+      <!-- Exactly 4 Buttons in One Row: Pause, Team A, Team B, Skip -->
+      <div class="mb-2.5 grid grid-cols-4 gap-1.5">
+        <button id="pauseBtn" type="button" class="flex min-h-[46px] flex-col items-center justify-center rounded-xl bg-white/10 px-1.5 py-1 text-xs font-bold text-white ring-1 ring-white/15 transition hover:bg-white/15 active:scale-95">
+          <span class="flex items-center gap-1">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <span id="pauseBtnText">Pause</span>
+          </span>
+        </button>
+
+        <button id="teamABtn" type="button" class="flex min-h-[46px] flex-col items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/25 to-emerald-600/15 px-1.5 py-1 text-white ring-2 ring-emerald-400 transition hover:brightness-110 active:scale-95">
+          <span class="text-[11px] font-extrabold leading-tight">Team A</span>
+          <span id="teamABtnPts" class="text-[10px] font-bold text-emerald-300">0 pts</span>
+        </button>
+
+        <button id="teamBBtn" type="button" class="flex min-h-[46px] flex-col items-center justify-center rounded-xl bg-white/10 px-1.5 py-1 text-slate-200 ring-1 ring-white/15 transition hover:bg-sky-500/20 active:scale-95">
+          <span class="text-[11px] font-extrabold leading-tight">Team B</span>
+          <span id="teamBBtnPts" class="text-[10px] font-bold text-sky-300">0 pts</span>
+        </button>
+
+        <button id="skipBtn" type="button" class="flex min-h-[46px] flex-col items-center justify-center rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-1.5 py-1 text-xs font-extrabold text-white shadow-md shadow-fuchsia-500/20 transition hover:brightness-110 active:scale-95">
+          <span class="flex items-center gap-1">
+            <span>Skip</span>
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Spotify Player Header Bar -->
+      <div class="mb-1.5 flex items-center justify-between px-0.5">
+        <div class="flex items-center gap-1.5">
+          <span class="inline-block h-2 w-2 rounded-full bg-[#1DB954]"></span>
+          <span class="text-[11px] font-semibold text-slate-300">Spotify • <span id="spotifySyncLabel" class="text-emerald-400">Synced: Song 1</span></span>
+        </div>
+        <a id="spotifyExternalLink" href="https://open.spotify.com/track/6VBhH7CyP56BXjp8VsDFPZ" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#1DB954] hover:underline">
+          Open in Spotify ↗
+        </a>
+      </div>
+
+      <!-- Embedded Spotify Player Container -->
+      <div class="relative overflow-hidden rounded-xl bg-slate-900 ring-1 ring-white/10">
+        <div id="spotifyEmbedHost">
+          <iframe
+            id="spotifyEmbed"
+            style="border-radius:12px"
+            src="https://open.spotify.com/embed/track/6VBhH7CyP56BXjp8VsDFPZ?utm_source=generator&theme=0"
+            width="100%"
+            height="80"
+            frameborder="0"
+            allowfullscreen=""
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            title="Spotify Embedded Player">
+          </iframe>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Import CSV/JSON Modal -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm sm:items-center">
+    <div class="w-full max-w-md rounded-2xl bg-[#121329] p-4 ring-1 ring-cyan-400/30 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Import Songs (CSV / JSON)</h3>
+        <button id="closeImportBtn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="mb-3 text-xs leading-relaxed text-slate-300">
+        Upload a <code class="text-cyan-300">.csv</code> or <code class="text-cyan-300">.json</code> file with columns:
+        <span class="font-semibold text-white">title, director, movie, leadActors, category, era, situation, spotifyUrl</span>
+      </p>
+
+      <div class="mb-3 flex items-center gap-2">
+        <button id="downloadTemplateBtn" type="button" class="flex-1 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-cyan-300 ring-1 ring-white/15 transition hover:bg-white/15">
+          Download Sample CSV
+        </button>
+        <button id="clearImportedBtn" type="button" class="rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-300 ring-1 ring-rose-400/30 transition hover:bg-rose-500/25">
+          Reset Default
+        </button>
+      </div>
+
+      <div class="mb-3 flex items-center gap-3 text-xs text-slate-300">
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="radio" name="importMode" value="merge" checked class="accent-emerald-400" />
+          <span>Merge with current</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="radio" name="importMode" value="replace" class="accent-emerald-400" />
+          <span>Replace playlist</span>
+        </label>
+      </div>
+
+      <label class="flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-cyan-400/40 bg-black/30 p-3 text-center transition hover:bg-black/50">
+        <span class="text-xs font-bold text-cyan-300">Choose .csv or .json file</span>
+        <span class="mt-0.5 text-[10px] text-slate-400">Processed locally in your browser</span>
+        <input id="importFileInput" type="file" accept=".csv,.json,text/csv,application/json" class="hidden" />
+      </label>
+      <p id="importStatus" class="hidden mt-2 text-[11px] font-medium"></p>
+    </div>
+  </div>
+
+  <!-- Add Custom Song Modal -->
+  <div id="addSongModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm sm:items-center">
+    <div class="w-full max-w-md rounded-2xl bg-[#121329] p-4 ring-1 ring-indigo-400/30 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Add Custom Spotify Song</h3>
+        <button id="closeModalBtn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="addSongForm" class="space-y-2.5">
+        <div>
+          <label class="mb-1 block text-[11px] font-medium text-slate-300">Spotify Track URL or ID</label>
+          <input id="customSpotifyUrl" type="text" required placeholder="https://open.spotify.com/track/..." class="w-full rounded-xl bg-black/40 px-3 py-2 text-xs text-white ring-1 ring-white/15 focus:outline-none focus:ring-emerald-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="mb-1 block text-[11px] font-medium text-slate-300">Category</label>
+            <select id="customCategory" class="w-full rounded-xl bg-black/60 px-3 py-2 text-xs text-white ring-1 ring-white/15 focus:outline-none focus:ring-emerald-400">
+              <option value="Bollywood">Bollywood</option>
+              <option value="Tollywood">Tollywood</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-medium text-slate-300">Era</label>
+            <select id="customEra" class="w-full rounded-xl bg-black/60 px-3 py-2 text-xs text-white ring-1 ring-white/15 focus:outline-none focus:ring-emerald-400">
+              <option value="90s">90s</option>
+              <option value="2000s">2000s</option>
+              <option value="2010s" selected>2010s</option>
+              <option value="2020s">2020s</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="mb-1 block text-[11px] font-medium text-slate-300">Name of Song</label>
+            <input id="customTitle" type="text" required placeholder="e.g. Tum Hi Ho" class="w-full rounded-xl bg-black/40 px-3 py-2 text-xs text-white ring-1 ring-white/15 focus:outline-none focus:ring-emerald-400" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-medium text-slate-300">Music Director</label>
+            <input id="customDirector" type="text" required placeholder="e.g. Mithoon" class="w-full rounded-xl bg-black/40 px-3 py-2 text-xs text-white ring-1 ring-white/15 focus:outline-none focus:ring-emerald-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="mb-1 block text-[11px] font-medium text-slate-300">Name of Movie</label>
+            <input id="customMovie" type="text" required placeholder="e.g. Aashiqui 2" class="w-full rounded-xl bg-black/40 px-3 py-2 text-xs text-white ring-1 ring-white/15 focus:outline-none focus:ring-emerald-400" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-medium text-slate-300">Lead Actors</label>
+            <input id="customActors" type="text" required placeholder="e.g. Aditya Roy Kapur, Shraddha" class="w-full rounded-xl bg-black/40 px-3 py-2 text-xs text-white ring-1 ring-white/15 focus:outline-none focus:ring-emerald-400" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-[11px] font-medium text-slate-300">Situation</label>
+          <input id="customSituation" type="text" required placeholder="e.g. Romantic rain scene under a jacket" class="w-full rounded-xl bg-black/40 px-3 py-2 text-xs text-white ring-1 ring-white/15 focus:outline-none focus:ring-emerald-400" />
+        </div>
+        <p id="modalError" class="hidden text-[11px] text-rose-400"></p>
+        <button type="submit" class="min-h-[42px] w-full rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-xs font-extrabold text-slate-950 transition hover:brightness-110">
+          Add to Playlist
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white opacity-0 shadow-lg ring-1 ring-white/20 transition-opacity duration-200"></div>
+
+  <!-- Attached Invisible Song Database (JSON) — Read Automatically on Load -->
+  <script id="songs-db" type="application/json">
+[
+  {
+    "id": "b90-1",
+    "spotifyId": "6cCSo8zu3bRck519ZqRGfk",
+    "title": "Pehla Nasha",
+    "director": "Jatin-Lalit",
+    "movie": "Jo Jeeta Wohi Sikandar (1992)",
+    "leadActors": "Aamir Khan, Ayesha Jhulka",
+    "category": "Bollywood",
+    "era": "90s",
+    "situation": "Sanju floats in slow-motion daydreaming about his first crush Devika."
+  },
+  {
+    "id": "b90-3",
+    "spotifyId": "6k41naacsmD4L3i9AzCFom",
+    "title": "Chaiyya Chaiyya",
+    "director": "A. R. Rahman",
+    "movie": "Dil Se.. (1998)",
+    "leadActors": "Shah Rukh Khan, Malaika Arora",
+    "category": "Bollywood",
+    "era": "90s",
+    "situation": "Amarkanth dances atop a moving steam train in the Nilgiri hills."
+  },
+  {
+    "id": "b00-1",
+    "spotifyId": "251PNRmJU9KcUnFQAB5t6I",
+    "title": "Kal Ho Naa Ho",
+    "director": "Shankar-Ehsaan-Loy",
+    "movie": "Kal Ho Naa Ho (2003)",
+    "leadActors": "Shah Rukh Khan, Preity Zinta, Saif Ali Khan",
+    "category": "Bollywood",
+    "era": "2000s",
+    "situation": "Aman teaches Naina and Rohit to embrace every moment of life in New York City despite his secret illness."
+  },
+  {
+    "id": "b10-1",
+    "spotifyId": "7F8RNvTQlvbeBLeenycvN6",
+    "title": "Kun Faya Kun",
+    "director": "A. R. Rahman",
+    "movie": "Rockstar (2011)",
+    "leadActors": "Ranbir Kapoor",
+    "category": "Bollywood",
+    "era": "2010s",
+    "situation": "Jordan finds spiritual peace and his musical soul while singing qawwali at Nizamuddin Dargah."
+  },
+  {
+    "id": "b20-1",
+    "spotifyId": "6VBhH7CyP56BXjp8VsDFPZ",
+    "title": "Kesariya",
+    "director": "Pritam",
+    "movie": "Brahmāstra (2022)",
+    "leadActors": "Ranbir Kapoor, Alia Bhatt",
+    "category": "Bollywood",
+    "era": "2020s",
+    "situation": "Shiva and Isha fall in love while wandering through the ghats and streets of Varanasi."
+  },
+  {
+    "id": "t90-1",
+    "spotifyId": "0DCYeovpR1Bpt6dcPANBIV",
+    "title": "Andala Adabomma",
+    "director": "Mani Sharma",
+    "movie": "Samarasimha Reddy (1999)",
+    "leadActors": "Nandamuri Balakrishna, Simran, Anjala Zaveri",
+    "category": "Tollywood",
+    "era": "90s",
+    "situation": "A vibrant romantic duet celebrating beauty and playful teasing."
+  },
+  {
+    "id": "t90-2",
+    "spotifyId": "3bZHZzt8jz89uZtZbzvy2k",
+    "title": "Aadhukonadam Vratha Mai",
+    "director": "A. R. Rahman",
+    "movie": "Iddaru (1997)",
+    "leadActors": "Mohanlal, Aishwarya Rai",
+    "category": "Tollywood",
+    "era": "90s",
+    "situation": "A spirited ensemble sequence reflecting Mani Ratnam's political drama."
+  },
+  {
+    "id": "t00-1",
+    "spotifyId": "7tOZVzYpEiLVKDC5U4qhYB",
+    "title": "Satyam Yemito",
+    "director": "Mani Sharma",
+    "movie": "Athadu (2005)",
+    "leadActors": "Mahesh Babu, Trisha Krishnan",
+    "category": "Tollywood",
+    "era": "2000s",
+    "situation": "Nandu quietly reflects on his identity while growing closer to Poori's warm family."
+  },
+  {
+    "id": "t00-3",
+    "spotifyId": "37I2SLeJcpkQpKFMLJt550",
+    "title": "Karige Loga",
+    "director": "Devi Sri Prasad",
+    "movie": "Arya 2 (2009)",
+    "leadActors": "Allu Arjun, Kajal Aggarwal, Navdeep",
+    "category": "Tollywood",
+    "era": "2000s",
+    "situation": "Arya silently supports both Ajay and Geetha despite his heartbreak over their bond."
+  },
+  {
+    "id": "t10-1",
+    "spotifyId": "6HPvgym2c9OT9raG1Dh7us",
+    "title": "Inkem Inkem Inkem Kaavaale",
+    "director": "Gopi Sundar",
+    "movie": "Geetha Govindam (2018)",
+    "leadActors": "Vijay Deverakonda, Rashmika Mandanna",
+    "category": "Tollywood",
+    "era": "2010s",
+    "situation": "Vijay Govind daydreams about Geetha after falling head over heels for her on a bus journey."
+  }
+]
+  </script>
+
+  <!-- Spotify iFrame API -->
+  <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+
+  <script>
+    (function () {
+      const STORAGE_SONGS_KEY = "tunequest_custom_songs_v4";
+      const STORAGE_PLAYED_KEY = "tunequest_played_ids_v1";
+
+      function loadEmbeddedDatabase() {
+        try {
+          const dbEl = document.getElementById("songs-db");
+          if (!dbEl) return [];
+          const parsed = JSON.parse(dbEl.textContent || "[]");
+          return Array.isArray(parsed) ? parsed : (parsed.songs || []);
+        } catch (_) {
+          return [];
+        }
+      }
+
+      const BASE_SONGS = loadEmbeddedDatabase();
+
+      const GRID_CATEGORIES = [
+        { key: "title", label: "Name of Song", accent: "from-emerald-400/20 to-teal-500/10 ring-emerald-400/40", badge: "text-emerald-300" },
+        { key: "director", label: "Music Director", accent: "from-violet-400/20 to-purple-500/10 ring-violet-400/40", badge: "text-violet-300" },
+        { key: "movie", label: "Name of Movie", accent: "from-sky-400/20 to-blue-500/10 ring-sky-400/40", badge: "text-sky-300" },
+        { key: "leadActors", label: "Lead Actors", accent: "from-amber-400/20 to-orange-500/10 ring-amber-400/40", badge: "text-amber-300" }
+      ];
+
+      // Safe localStorage helpers (zero browser permissions required)
+      function loadStoredJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function saveStoredJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (_) {}
+      }
+
+      const storedSongs = loadStoredJson(STORAGE_SONGS_KEY, null);
+      const initialSongs = Array.isArray(storedSongs) && storedSongs.length > 0
+        ? storedSongs
+        : [...BASE_SONGS];
+
+      const storedPlayed = loadStoredJson(STORAGE_PLAYED_KEY, []);
+
+      const state = {
+        allSongs: initialSongs,
+        playedIds: Array.isArray(storedPlayed) ? storedPlayed : [],
+        category: "All",
+        era: "All",
+        shuffle: true,
+        deck: [],
+        currentIndex: 0,
+        gameStarted: false,
+        activeTeam: "A",
+        teamAScore: 0,
+        teamBScore: 0,
+        teamASeconds: 0,
+        teamBSeconds: 0,
+        songSeconds: 0,
+        trackPlaying: false,
+        isPaused: false,
+        isMuted: false,
+        timerId: null,
+        spotifyController: null,
+        pendingPlay: false
+      };
+
+      // Web Audio API Sound Effects
+      let audioCtx = null;
+      function playTone(freq, duration, type = "sine", gainVal = 0.08) {
+        if (state.isMuted) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      const el = {
+        startScreen: document.getElementById("startScreen"),
+        selectedCategoryLabel: document.getElementById("selectedCategoryLabel"),
+        selectedEraLabel: document.getElementById("selectedEraLabel"),
+        shuffleToggleBtn: document.getElementById("shuffleToggleBtn"),
+        shuffleDot: document.getElementById("shuffleDot"),
+        shuffleLabel: document.getElementById("shuffleLabel"),
+        openImportBtn: document.getElementById("openImportBtn"),
+        startAddSongBtn: document.getElementById("startAddSongBtn"),
+        historyBar: document.getElementById("historyBar"),
+        historyCountText: document.getElementById("historyCountText"),
+        resetHistoryBtn: document.getElementById("resetHistoryBtn"),
+        localFileCsvNotice: document.getElementById("localFileCsvNotice"),
+        emptyFilterHint: document.getElementById("emptyFilterHint"),
+        beginPlayBtn: document.getElementById("beginPlayBtn"),
+        beginPlayText: document.getElementById("beginPlayText"),
+        roundLabel: document.getElementById("roundLabel"),
+        changeFilterBtn: document.getElementById("changeFilterBtn"),
+        activeFilterChip: document.getElementById("activeFilterChip"),
+        langBadge: document.getElementById("langBadge"),
+        eraBadge: document.getElementById("eraBadge"),
+        timerStatusBadge: document.getElementById("timerStatusBadge"),
+        endGameBtn: document.getElementById("endGameBtn"),
+        timerDisplay: document.getElementById("timerDisplay"),
+        timerDot: document.getElementById("timerDot"),
+        teamATimerBox: document.getElementById("teamATimerBox"),
+        teamBTimerBox: document.getElementById("teamBTimerBox"),
+        teamADot: document.getElementById("teamADot"),
+        teamBDot: document.getElementById("teamBDot"),
+        teamATime: document.getElementById("teamATime"),
+        teamBTime: document.getElementById("teamBTime"),
+        teamABtn: document.getElementById("teamABtn"),
+        teamBBtn: document.getElementById("teamBBtn"),
+        teamABtnPts: document.getElementById("teamABtnPts"),
+        teamBBtnPts: document.getElementById("teamBBtnPts"),
+        grid2x2: document.getElementById("grid2x2"),
+        situationCardWrap: document.getElementById("situationCardWrap"),
+        spotifyEmbed: document.getElementById("spotifyEmbed"),
+        spotifyExternalLink: document.getElementById("spotifyExternalLink"),
+        spotifySyncLabel: document.getElementById("spotifySyncLabel"),
+        pauseBtn: document.getElementById("pauseBtn"),
+        pauseBtnText: document.getElementById("pauseBtnText"),
+        pauseOverlay: document.getElementById("pauseOverlay"),
+        resumeOverlayBtn: document.getElementById("resumeOverlayBtn"),
+        restartOverlayBtn: document.getElementById("restartOverlayBtn"),
+        skipBtn: document.getElementById("skipBtn"),
+        muteBtn: document.getElementById("muteBtn"),
+        soundOnIcon: document.getElementById("soundOnIcon"),
+        soundOffIcon: document.getElementById("soundOffIcon"),
+        summaryOverlay: document.getElementById("summaryOverlay"),
+        summaryWinner: document.getElementById("summaryWinner"),
+        finalTeamAScore: document.getElementById("finalTeamAScore"),
+        finalTeamBScore: document.getElementById("finalTeamBScore"),
+        finalTeamATime: document.getElementById("finalTeamATime"),
+        finalTeamBTime: document.getElementById("finalTeamBTime"),
+        playAgainBtn: document.getElementById("playAgainBtn"),
+        addSongBtn: document.getElementById("addSongBtn"),
+        addSongModal: document.getElementById("addSongModal"),
+        closeModalBtn: document.getElementById("closeModalBtn"),
+        addSongForm: document.getElementById("addSongForm"),
+        modalError: document.getElementById("modalError"),
+        importModal: document.getElementById("importModal"),
+        closeImportBtn: document.getElementById("closeImportBtn"),
+        downloadTemplateBtn: document.getElementById("downloadTemplateBtn"),
+        clearImportedBtn: document.getElementById("clearImportedBtn"),
+        importFileInput: document.getElementById("importFileInput"),
+        importStatus: document.getElementById("importStatus"),
+        toast: document.getElementById("toast")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove("opacity-0");
+        el.toast.classList.add("opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove("opacity-100");
+          el.toast.classList.add("opacity-0");
+        }, 1800);
+      }
+
+      function formatTime(totalSeconds) {
+        const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+        const secs = String(totalSeconds % 60).padStart(2, "0");
+        return `${mins}:${secs}`;
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function extractSpotifyId(raw) {
+        if (!raw) return null;
+        const trimmed = String(raw).trim();
+        const match = trimmed.match(/track\/([a-zA-Z0-9]{22})/) || trimmed.match(/^([a-zA-Z0-9]{22})$/);
+        return match ? match[1] : null;
+      }
+
+      function getFilteredSongs() {
+        return state.allSongs.filter((s) => {
+          const catMatch = state.category === "All" || s.category === state.category;
+          const eraMatch = state.era === "All" || s.era === state.era;
+          return catMatch && eraMatch;
+        });
+      }
+
+      function syncStartScreenUI() {
+        const matches = getFilteredSongs();
+        const eraText = state.era === "All" ? "All Eras" : state.era;
+
+        el.selectedCategoryLabel.textContent = state.category;
+        el.selectedEraLabel.textContent = eraText;
+        el.activeFilterChip.textContent = `${state.category} • ${eraText}`;
+
+        document.querySelectorAll(".cat-pill").forEach((p) => {
+          if (p.dataset.category === state.category) {
+            p.className = "cat-pill min-h-[40px] rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-2 text-xs font-extrabold text-slate-950 transition";
+          } else {
+            p.className = "cat-pill min-h-[40px] rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10";
+          }
+        });
+
+        document.querySelectorAll(".era-pill").forEach((p) => {
+          if (p.dataset.era === state.era) {
+            p.className = "era-pill min-h-[40px] rounded-xl bg-gradient-to-r from-violet-400 to-fuchsia-400 px-2 text-xs font-extrabold text-slate-950 transition";
+          } else {
+            p.className = "era-pill min-h-[40px] rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/10";
+          }
+        });
+
+        if (state.shuffle) {
+          el.shuffleDot.className = "h-2 w-2 rounded-full bg-emerald-400";
+          el.shuffleLabel.textContent = "Shuffle: ON";
+        } else {
+          el.shuffleDot.className = "h-2 w-2 rounded-full bg-slate-500";
+          el.shuffleLabel.textContent = "Shuffle: OFF";
+        }
+
+        if (state.playedIds.length > 0) {
+          el.historyBar.classList.remove("hidden");
+          el.historyCountText.textContent = `${state.playedIds.length} played songs prioritized last`;
+        } else {
+          el.historyBar.classList.add("hidden");
+        }
+
+        if (matches.length === 0) {
+          el.beginPlayBtn.disabled = true;
+          el.beginPlayBtn.classList.add("opacity-40", "cursor-not-allowed");
+          el.beginPlayText.textContent = "Begin Play (0 songs)";
+          el.emptyFilterHint.classList.remove("hidden");
+        } else {
+          el.beginPlayBtn.disabled = false;
+          el.beginPlayBtn.classList.remove("opacity-40", "cursor-not-allowed");
+          el.beginPlayText.textContent = `Begin Play (${matches.length} ${matches.length === 1 ? "song" : "songs"})`;
+          el.emptyFilterHint.classList.add("hidden");
+        }
+      }
+
+      function startTimerLoop() {
+        clearInterval(state.timerId);
+        state.timerId = setInterval(() => {
+          if (!state.gameStarted || state.isPaused || !state.trackPlaying || !el.summaryOverlay.classList.contains("hidden")) {
+            return;
+          }
+          state.songSeconds += 1;
+          if (state.activeTeam === "A") {
+            state.teamASeconds += 1;
+          } else {
+            state.teamBSeconds += 1;
+          }
+          renderTimers();
+        }, 1000);
+      }
+
+      function markTrackPlaying() {
+        if (!state.gameStarted) return;
+        if (!state.trackPlaying) {
+          state.trackPlaying = true;
+          renderTimers();
+          renderStatusBadge();
+        }
+      }
+
+      function playSpotifyTrack() {
+        if (state.spotifyController) {
+          try {
+            state.spotifyController.play();
+            markTrackPlaying();
+          } catch (_) {
+            state.pendingPlay = true;
+          }
+        } else {
+          state.pendingPlay = true;
+        }
+      }
+
+      function pauseSpotifyTrack() {
+        if (state.spotifyController) {
+          try {
+            state.spotifyController.pause();
+          } catch (_) {}
+        }
+        state.trackPlaying = false;
+      }
+
+      window.onSpotifyIframeApiReady = (IFrameAPI) => {
+        const hostEl = document.getElementById("spotifyEmbedHost");
+        if (!hostEl) return;
+        hostEl.innerHTML = "";
+        const song = getCurrentSong();
+        const options = {
+          uri: `spotify:track:${song ? song.spotifyId : BASE_SONGS[0].spotifyId}`,
+          width: "100%",
+          height: 80,
+          theme: "dark"
+        };
+        IFrameAPI.createController(hostEl, options, (EmbedController) => {
+          state.spotifyController = EmbedController;
+          EmbedController.addListener("ready", () => {
+            if (state.pendingPlay) {
+              state.pendingPlay = false;
+              EmbedController.play();
+              markTrackPlaying();
+            }
+          });
+          EmbedController.addListener("playback_update", (e) => {
+            if (e && e.data) {
+              if (!e.data.isPaused) {
+                markTrackPlaying();
+              } else if (state.trackPlaying) {
+                state.trackPlaying = false;
+                renderTimers();
+                renderStatusBadge();
+              }
+            }
+          });
+        });
+      };
+
+      window.addEventListener("blur", () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (active && active.tagName === "IFRAME") {
+            markTrackPlaying();
+          }
+        }, 80);
+      });
+
+      function renderStatusBadge() {
+        if (state.isPaused) {
+          el.timerStatusBadge.textContent = "Paused";
+          el.timerStatusBadge.className = "text-[11px] font-semibold text-amber-300";
+        } else if (state.trackPlaying) {
+          el.timerStatusBadge.textContent = `Live • Team ${state.activeTeam} clock`;
+          el.timerStatusBadge.className = "text-[11px] font-semibold text-emerald-300";
+        } else {
+          el.timerStatusBadge.textContent = "Press Play on Spotify to start";
+          el.timerStatusBadge.className = "text-[11px] font-semibold text-amber-300";
+        }
+      }
+
+      function renderTimers() {
+        el.timerDisplay.textContent = formatTime(state.songSeconds);
+        el.teamATime.textContent = formatTime(state.teamASeconds);
+        el.teamBTime.textContent = formatTime(state.teamBSeconds);
+
+        const running = state.trackPlaying && !state.isPaused;
+        el.timerDot.className = running
+          ? "h-2 w-2 rounded-full bg-emerald-400 pulse-glow"
+          : "h-2 w-2 rounded-full bg-amber-400";
+
+        if (state.activeTeam === "A") {
+          el.teamATimerBox.className = "rounded-2xl bg-emerald-500/15 px-2.5 py-2 ring-1 ring-emerald-400/50 backdrop-blur-sm transition";
+          el.teamADot.className = running ? "h-2 w-2 rounded-full bg-emerald-400 pulse-glow" : "h-2 w-2 rounded-full bg-emerald-400";
+          el.teamBTimerBox.className = "rounded-2xl bg-white/5 px-2.5 py-2 ring-1 ring-white/10 backdrop-blur-sm transition";
+          el.teamBDot.className = "h-2 w-2 rounded-full bg-slate-500";
+        } else {
+          el.teamATimerBox.className = "rounded-2xl bg-white/5 px-2.5 py-2 ring-1 ring-white/10 backdrop-blur-sm transition";
+          el.teamADot.className = "h-2 w-2 rounded-full bg-slate-500";
+          el.teamBTimerBox.className = "rounded-2xl bg-sky-500/15 px-2.5 py-2 ring-1 ring-sky-400/50 backdrop-blur-sm transition";
+          el.teamBDot.className = running ? "h-2 w-2 rounded-full bg-sky-400 pulse-glow" : "h-2 w-2 rounded-full bg-sky-400";
+        }
+      }
+
+      function getCurrentSong() {
+        return state.deck[state.currentIndex];
+      }
+
+      function markSongPlayed(song) {
+        if (!song) return;
+        if (!state.playedIds.includes(song.id)) {
+          state.playedIds.push(song.id);
+          saveStoredJson(STORAGE_PLAYED_KEY, state.playedIds);
+        }
+      }
+
+      function buildDeck(autoPlay = false) {
+        const matches = getFilteredSongs();
+        const base = matches.length > 0 ? matches : [...state.allSongs];
+
+        // Prioritize unplayed songs first so repeats are avoided across refreshes
+        const unplayed = base.filter((s) => !state.playedIds.includes(s.id));
+        const played = base.filter((s) => state.playedIds.includes(s.id));
+
+        const orderedUnplayed = state.shuffle ? shuffleArray(unplayed) : unplayed;
+        const orderedPlayed = state.shuffle ? shuffleArray(played) : played;
+
+        state.deck = [...orderedUnplayed, ...orderedPlayed];
+        state.currentIndex = 0;
+        state.teamAScore = 0;
+        state.teamBScore = 0;
+        state.teamASeconds = 0;
+        state.teamBSeconds = 0;
+        state.activeTeam = "A";
+        el.summaryOverlay.classList.add("hidden");
+        syncStartScreenUI();
+        loadRound(autoPlay);
+      }
+
+      function loadRound(autoPlay = false) {
+        const song = getCurrentSong();
+        if (!song) return;
+
+        if (state.gameStarted) {
+          markSongPlayed(song);
+        }
+
+        state.songSeconds = 0;
+        state.trackPlaying = false;
+        startTimerLoop();
+
+        if (state.spotifyController) {
+          state.spotifyController.loadUri(`spotify:track:${song.spotifyId}`);
+          if (autoPlay) {
+            setTimeout(() => {
+              playSpotifyTrack();
+            }, 150);
+          }
+        } else {
+          const embedUrl = `https://open.spotify.com/embed/track/${song.spotifyId}?utm_source=generator&theme=0`;
+          if (el.spotifyEmbed && el.spotifyEmbed.src !== embedUrl) {
+            el.spotifyEmbed.src = embedUrl;
+          }
+          if (autoPlay) state.pendingPlay = true;
+        }
+        el.spotifyExternalLink.href = `https://open.spotify.com/track/${song.spotifyId}`;
+
+        renderUI();
+      }
+
+      function renderCards() {
+        const song = getCurrentSong();
+        if (!song) return;
+
+        el.grid2x2.innerHTML = "";
+        GRID_CATEGORIES.forEach((cat) => {
+          const card = document.createElement("div");
+          card.className = `pop-in flex min-h-[108px] flex-col justify-between rounded-2xl bg-gradient-to-br ${cat.accent} p-3 text-left ring-1`;
+
+          const label = document.createElement("span");
+          label.className = `text-[10px] font-extrabold uppercase tracking-wider ${cat.badge}`;
+          label.textContent = cat.label;
+
+          const val = document.createElement("div");
+          val.className = "mt-2 text-sm font-extrabold leading-snug text-white break-words";
+          val.textContent = song[cat.key];
+
+          card.appendChild(label);
+          card.appendChild(val);
+          el.grid2x2.appendChild(card);
+        });
+
+        el.situationCardWrap.innerHTML = "";
+        const sitCard = document.createElement("div");
+        sitCard.className = "pop-in flex min-h-[92px] w-full flex-col justify-between rounded-2xl bg-gradient-to-r from-fuchsia-500/20 via-violet-500/15 to-indigo-500/15 p-3.5 text-left ring-1 ring-fuchsia-400/40";
+
+        const sitLabel = document.createElement("span");
+        sitLabel.className = "text-[10px] font-extrabold uppercase tracking-wider text-fuchsia-300";
+        sitLabel.textContent = "Situation";
+
+        const sitVal = document.createElement("div");
+        sitVal.className = "mt-1.5 text-xs font-semibold leading-relaxed text-white";
+        sitVal.textContent = song.situation;
+
+        sitCard.appendChild(sitLabel);
+        sitCard.appendChild(sitVal);
+        el.situationCardWrap.appendChild(sitCard);
+      }
+
+      function renderTeamButtons() {
+        el.teamABtnPts.textContent = `${state.teamAScore} ${state.teamAScore === 1 ? "pt" : "pts"}`;
+        el.teamBBtnPts.textContent = `${state.teamBScore} ${state.teamBScore === 1 ? "pt" : "pts"}`;
+
+        if (state.activeTeam === "A") {
+          el.teamABtn.className = "flex min-h-[46px] flex-col items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/30 to-teal-500/20 px-1.5 py-1 text-white ring-2 ring-emerald-400 transition hover:brightness-110 active:scale-95";
+          el.teamBBtn.className = "flex min-h-[46px] flex-col items-center justify-center rounded-xl bg-white/10 px-1.5 py-1 text-slate-200 ring-1 ring-white/15 transition hover:bg-sky-500/20 active:scale-95";
+        } else {
+          el.teamABtn.className = "flex min-h-[46px] flex-col items-center justify-center rounded-xl bg-white/10 px-1.5 py-1 text-slate-200 ring-1 ring-white/15 transition hover:bg-emerald-500/20 active:scale-95";
+          el.teamBBtn.className = "flex min-h-[46px] flex-col items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/30 to-indigo-500/20 px-1.5 py-1 text-white ring-2 ring-sky-400 transition hover:brightness-110 active:scale-95";
+        }
+      }
+
+      function renderUI() {
+        const song = getCurrentSong();
+        if (!song) return;
+
+        el.roundLabel.textContent = `Song ${state.currentIndex + 1} of ${state.deck.length}`;
+        el.spotifySyncLabel.textContent = `Synced: Song ${state.currentIndex + 1}`;
+        el.langBadge.textContent = song.category;
+        el.eraBadge.textContent = song.era;
+
+        renderTeamButtons();
+        renderCards();
+        renderTimers();
+        renderStatusBadge();
+
+        if (state.isPaused) {
+          el.pauseOverlay.classList.remove("hidden");
+          el.pauseBtnText.textContent = "Resume";
+          el.skipBtn.disabled = true;
+          el.teamABtn.disabled = true;
+          el.teamBBtn.disabled = true;
+        } else {
+          el.pauseOverlay.classList.add("hidden");
+          el.pauseBtnText.textContent = "Pause";
+          el.skipBtn.disabled = false;
+          el.teamABtn.disabled = false;
+          el.teamBBtn.disabled = false;
+        }
+
+        if (state.isMuted) {
+          el.soundOnIcon.classList.add("hidden");
+          el.soundOffIcon.classList.remove("hidden");
+        } else {
+          el.soundOnIcon.classList.remove("hidden");
+          el.soundOffIcon.classList.add("hidden");
+        }
+      }
+
+      function endGame() {
+        clearInterval(state.timerId);
+        pauseSpotifyTrack();
+        el.finalTeamAScore.textContent = `${state.teamAScore} pts`;
+        el.finalTeamBScore.textContent = `${state.teamBScore} pts`;
+        el.finalTeamATime.textContent = `Time: ${formatTime(state.teamASeconds)}`;
+        el.finalTeamBTime.textContent = `Time: ${formatTime(state.teamBSeconds)}`;
+        if (state.teamAScore > state.teamBScore) {
+          el.summaryWinner.textContent = "Team A Wins!";
+        } else if (state.teamBScore > state.teamAScore) {
+          el.summaryWinner.textContent = "Team B Wins!";
+        } else {
+          el.summaryWinner.textContent = "It's a Tie!";
+        }
+        el.summaryOverlay.classList.remove("hidden");
+      }
+
+      function goToNextRound(autoPlay = true) {
+        if (state.isPaused) return;
+        state.currentIndex = (state.currentIndex + 1) % state.deck.length;
+        loadRound(autoPlay);
+        showToast(`Song ${state.currentIndex + 1} playing`);
+      }
+
+      function togglePause() {
+        state.isPaused = !state.isPaused;
+        if (state.isPaused) {
+          pauseSpotifyTrack();
+        } else if (state.gameStarted) {
+          playSpotifyTrack();
+        }
+        renderUI();
+      }
+
+      function returnToStartScreen() {
+        state.gameStarted = false;
+        state.isPaused = false;
+        pauseSpotifyTrack();
+        clearInterval(state.timerId);
+        el.summaryOverlay.classList.add("hidden");
+        el.startScreen.classList.remove("hidden");
+        syncStartScreenUI();
+      }
+
+      // CSV Parser (handles quoted fields and commas)
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let val = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              val += '"';
+              i += 1;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              val += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              row.push(val.trim());
+              val = "";
+            } else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+              if (ch === "\r") i += 1;
+              row.push(val.trim());
+              if (row.some((c) => c !== "")) rows.push(row);
+              row = [];
+              val = "";
+            } else if (ch !== "\r") {
+              val += ch;
+            }
+          }
+        }
+        if (val !== "" || row.length > 0) {
+          row.push(val.trim());
+          if (row.some((c) => c !== "")) rows.push(row);
+        }
+        if (rows.length < 2) return [];
+
+        const headers = rows[0].map((h) => h.toLowerCase().replace(/\s+/g, ""));
+        return rows.slice(1).map((r) => {
+          const obj = {};
+          headers.forEach((h, idx) => {
+            obj[h] = r[idx] || "";
+          });
+          return obj;
+        });
+      }
+
+      function normalizeImportedSong(raw, idx) {
+        const spotifyId = extractSpotifyId(raw.spotifyid || raw.spotifyurl || raw.url || raw.link || raw.spotify);
+        if (!spotifyId) return null;
+        const catRaw = (raw.category || "Bollywood").trim().toLowerCase();
+        const category = catRaw.includes("tolly") || catRaw.includes("telugu") ? "Tollywood" : "Bollywood";
+        const eraRaw = (raw.era || "2010s").trim().toLowerCase();
+        let era = "2010s";
+        if (eraRaw.includes("90")) era = "90s";
+        else if (eraRaw.includes("200")) era = "2000s";
+        else if (eraRaw.includes("202")) era = "2020s";
+
+        return {
+          id: "imp-" + Date.now() + "-" + idx,
+          spotifyId,
+          title: raw.title || raw.song || raw.name || "Untitled Song",
+          director: raw.director || raw.musicdirector || "Unknown",
+          movie: raw.movie || raw.film || "Unknown",
+          leadActors: raw.leadactors || raw.actors || "Unknown",
+          category,
+          era,
+          situation: raw.situation || raw.context || "Listen to the track and identify the scene."
+        };
+      }
+
+      // Event Listeners
+      document.querySelectorAll(".cat-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.category = pill.dataset.category;
+          syncStartScreenUI();
+        });
+      });
+
+      document.querySelectorAll(".era-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.era = pill.dataset.era;
+          syncStartScreenUI();
+        });
+      });
+
+      el.shuffleToggleBtn.addEventListener("click", () => {
+        state.shuffle = !state.shuffle;
+        syncStartScreenUI();
+      });
+
+      el.resetHistoryBtn.addEventListener("click", () => {
+        state.playedIds = [];
+        saveStoredJson(STORAGE_PLAYED_KEY, []);
+        syncStartScreenUI();
+        showToast("Played history cleared");
+      });
+
+      el.beginPlayBtn.addEventListener("click", () => {
+        const matches = getFilteredSongs();
+        if (matches.length === 0) return;
+        state.gameStarted = true;
+        el.startScreen.classList.add("hidden");
+        playTone(523.25, 0.12, "triangle", 0.08);
+        buildDeck(true);
+      });
+
+      el.changeFilterBtn.addEventListener("click", returnToStartScreen);
+
+      el.endGameBtn.addEventListener("click", () => {
+        if (state.isPaused) return;
+        endGame();
+      });
+
+      el.teamABtn.addEventListener("click", () => {
+        if (state.isPaused) return;
+        state.activeTeam = "A";
+        state.teamAScore += 1;
+        playTone(659.25, 0.1, "triangle", 0.08);
+        goToNextRound(true);
+      });
+
+      el.teamBBtn.addEventListener("click", () => {
+        if (state.isPaused) return;
+        state.activeTeam = "B";
+        state.teamBScore += 1;
+        playTone(783.99, 0.1, "triangle", 0.08);
+        goToNextRound(true);
+      });
+
+      el.skipBtn.addEventListener("click", () => {
+        if (state.isPaused) return;
+        playTone(330, 0.1, "sine", 0.05);
+        goToNextRound(true);
+      });
+
+      el.pauseBtn.addEventListener("click", togglePause);
+      el.resumeOverlayBtn.addEventListener("click", togglePause);
+      el.restartOverlayBtn.addEventListener("click", returnToStartScreen);
+      el.playAgainBtn.addEventListener("click", returnToStartScreen);
+
+      el.muteBtn.addEventListener("click", () => {
+        state.isMuted = !state.isMuted;
+        renderUI();
+      });
+
+      // Import CSV/JSON Modal
+      if (el.localFileCsvNotice) {
+        el.localFileCsvNotice.addEventListener("click", () => {
+          el.importFileInput.click();
+        });
+      }
+
+      el.openImportBtn.addEventListener("click", () => {
+        el.importStatus.classList.add("hidden");
+        el.importModal.classList.remove("hidden");
+      });
+      el.closeImportBtn.addEventListener("click", () => {
+        el.importModal.classList.add("hidden");
+      });
+      el.importModal.addEventListener("click", (e) => {
+        if (e.target === el.importModal) el.importModal.classList.add("hidden");
+      });
+
+      el.downloadTemplateBtn.addEventListener("click", () => {
+        const csv = [
+          "title,director,movie,leadActors,category,era,situation,spotifyUrl",
+          '"Pehla Nasha","Jatin-Lalit","Jo Jeeta Wohi Sikandar (1992)","Aamir Khan, Ayesha Jhulka","Bollywood","90s","Sanju floats in slow-motion daydreaming about Devika.","https://open.spotify.com/track/6cCSo8zu3bRck519ZqRGfk"',
+          '"Satyam Yemito","Mani Sharma","Athadu (2005)","Mahesh Babu, Trisha Krishnan","Tollywood","2000s","Nandu quietly reflects on his identity while growing closer to Poori\'s family.","https://open.spotify.com/track/7tOZVzYpEiLVKDC5U4qhYB"'
+        ].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "tunequest_template.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      el.clearImportedBtn.addEventListener("click", () => {
+        state.allSongs = [...BASE_SONGS];
+        saveStoredJson(STORAGE_SONGS_KEY, state.allSongs);
+        syncStartScreenUI();
+        el.importStatus.textContent = `Restored default ${BASE_SONGS.length}-song database.`;
+        el.importStatus.className = "mt-2 text-[11px] font-medium text-emerald-300";
+        el.importStatus.classList.remove("hidden");
+      });
+
+      el.importFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || "");
+            let rawItems = [];
+            if (file.name.toLowerCase().endsWith(".json")) {
+              const parsed = JSON.parse(text);
+              rawItems = Array.isArray(parsed) ? parsed : (parsed.songs || []);
+              rawItems = rawItems.map((item) => {
+                const lower = {};
+                Object.keys(item).forEach((k) => {
+                  lower[k.toLowerCase().replace(/\s+/g, "")] = item[k];
+                });
+                return lower;
+              });
+            } else {
+              rawItems = parseCSV(text);
+            }
+
+            const validSongs = rawItems.map(normalizeImportedSong).filter(Boolean);
+            if (validSongs.length === 0) {
+              el.importStatus.textContent = "No valid songs found. Ensure each row has a valid Spotify track URL or ID.";
+              el.importStatus.className = "mt-2 text-[11px] font-medium text-rose-400";
+              el.importStatus.classList.remove("hidden");
+              return;
+            }
+
+            const modeEl = document.querySelector('input[name="importMode"]:checked');
+            const mode = modeEl ? modeEl.value : "merge";
+
+            if (mode === "replace") {
+              state.allSongs = validSongs;
+            } else {
+              const existingIds = new Set(state.allSongs.map((s) => s.spotifyId));
+              const newOnes = validSongs.filter((s) => !existingIds.has(s.spotifyId));
+              state.allSongs = [...newOnes, ...state.allSongs];
+            }
+
+            saveStoredJson(STORAGE_SONGS_KEY, state.allSongs);
+            syncStartScreenUI();
+            el.importStatus.textContent = `Imported ${validSongs.length} songs! Total playlist: ${state.allSongs.length}.`;
+            el.importStatus.className = "mt-2 text-[11px] font-medium text-emerald-300";
+            el.importStatus.classList.remove("hidden");
+            if (el.localFileCsvNotice) el.localFileCsvNotice.classList.add("hidden");
+            showToast(`Imported ${validSongs.length} songs!`);
+          } catch (_) {
+            el.importStatus.textContent = "Could not parse file. Please check CSV/JSON format.";
+            el.importStatus.className = "mt-2 text-[11px] font-medium text-rose-400";
+            el.importStatus.classList.remove("hidden");
+          }
+          el.importFileInput.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      // Custom Song Modal
+      function openAddModal() {
+        el.modalError.classList.add("hidden");
+        el.addSongModal.classList.remove("hidden");
+      }
+      el.addSongBtn.addEventListener("click", openAddModal);
+      el.startAddSongBtn.addEventListener("click", openAddModal);
+      el.closeModalBtn.addEventListener("click", () => {
+        el.addSongModal.classList.add("hidden");
+      });
+      el.addSongModal.addEventListener("click", (e) => {
+        if (e.target === el.addSongModal) el.addSongModal.classList.add("hidden");
+      });
+
+      el.addSongForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rawUrl = document.getElementById("customSpotifyUrl").value.trim();
+        const category = document.getElementById("customCategory").value;
+        const era = document.getElementById("customEra").value;
+        const title = document.getElementById("customTitle").value.trim();
+        const director = document.getElementById("customDirector").value.trim();
+        const movie = document.getElementById("customMovie").value.trim();
+        const leadActors = document.getElementById("customActors").value.trim();
+        const situation = document.getElementById("customSituation").value.trim();
+
+        const spotifyId = extractSpotifyId(rawUrl);
+        if (!spotifyId) {
+          el.modalError.textContent = "Please paste a valid Spotify track URL (e.g. https://open.spotify.com/track/...)";
+          el.modalError.classList.remove("hidden");
+          return;
+        }
+
+        const newSong = {
+          id: "custom-" + Date.now(),
+          spotifyId,
+          title,
+          director,
+          movie,
+          leadActors,
+          category,
+          era,
+          situation
+        };
+
+        state.allSongs.unshift(newSong);
+        saveStoredJson(STORAGE_SONGS_KEY, state.allSongs);
+        el.addSongModal.classList.add("hidden");
+        el.addSongForm.reset();
+
+        if (!state.gameStarted) {
+          state.category = category;
+          state.era = era;
+          syncStartScreenUI();
+        } else {
+          state.deck.unshift(newSong);
+          state.currentIndex = 0;
+          loadRound(true);
+        }
+        showToast("Custom song saved!");
+      });
+
+      function readViaXHR(url) {
+        return new Promise((resolve) => {
+          try {
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", url, true);
+            xhr.onload = () => {
+              if ((xhr.status >= 200 && xhr.status < 300) || (xhr.status === 0 && xhr.responseText)) {
+                resolve(xhr.responseText);
+              } else {
+                resolve(null);
+              }
+            };
+            xhr.onerror = () => resolve(null);
+            xhr.send();
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function tryAutoLoadSameDirCSV() {
+        const proto = window.location.protocol;
+        if (proto === "about:" || proto === "blob:" || proto === "data:") {
+          return;
+        }
+        const candidates = ["./tunequest_songs.csv", "./songs.csv"];
+        let loaded = false;
+
+        for (const url of candidates) {
+          let text = null;
+          try {
+            const res = await fetch(url, { cache: "no-store" });
+            if (res.ok) text = await res.text();
+          } catch (_) {}
+
+          if (!text && proto === "file:") {
+            text = await readViaXHR(url);
+          }
+
+          if (text) {
+            const rawItems = parseCSV(text);
+            const validSongs = rawItems.map(normalizeImportedSong).filter(Boolean);
+            if (validSongs.length > 0) {
+              state.allSongs = validSongs;
+              syncStartScreenUI();
+              if (!state.gameStarted) {
+                buildDeck(false);
+              }
+              if (el.localFileCsvNotice) el.localFileCsvNotice.classList.add("hidden");
+              showToast(`Auto-loaded ${validSongs.length} songs from ${url.replace("./", "")}`);
+              loaded = true;
+              break;
+            }
+          }
+        }
+
+        if (!loaded && proto === "file:" && el.localFileCsvNotice) {
+          el.localFileCsvNotice.classList.remove("hidden");
+        }
+      }
+
+      window.onload = () => {
+        syncStartScreenUI();
+        buildDeck(false);
+        tryAutoLoadSameDirCSV();
+      };
+    })();
+  </script>
+</body>
+</html>
